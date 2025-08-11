@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App - React 학습</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .add-todo {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .add-todo input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .add-todo button {
+            padding: 12px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .add-todo button:hover {
+            background-color: #45a049;
+        }
+        .todo-list {
+            list-style: none;
+            padding: 0;
+        }
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            background-color: #fff;
+        }
+        .todo-item.completed {
+            background-color: #f0f0f0;
+            text-decoration: line-through;
+            color: #666;
+        }
+        .todo-item input[type="checkbox"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        .todo-text {
+            flex: 1;
+            font-size: 16px;
+        }
+        .delete-btn {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .delete-btn:hover {
+            background-color: #cc0000;
+        }
+        .no-todos {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- React 및 Babel CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        // React 컴포넌트 시작
+        const { useState } = React;
+
+        // AddTodo 컴포넌트
+        function AddTodo({ onAdd }) {
+            const [text, setText] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (text.trim()) {
+                    onAdd(text.trim());
+                    setText('');
+                }
+            };
+
+            return (
+                <form className="add-todo" onSubmit={handleSubmit}>
+                    <input
+                        type="text"
+                        placeholder="새로운 할일을 입력하세요..."
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                    />
+                    <button type="submit">추가</button>
+                </form>
+            );
+        }
+
+        // TodoItem 컴포넌트
+        function TodoItem({ todo, onToggle, onDelete }) {
+            return (
+                <li className={`todo-item ${todo.completed ? 'completed' : ''}`}>
+                    <input
+                        type="checkbox"
+                        checked={todo.completed}
+                        onChange={() => onToggle(todo.id)}
+                    />
+                    <span className="todo-text">{todo.text}</span>
+                    <button 
+                        className="delete-btn"
+                        onClick={() => onDelete(todo.id)}
+                    >
+                        삭제
+                    </button>
+                </li>
+            );
+        }
+
+        // TodoList 컴포넌트
+        function TodoList({ todos, onToggle, onDelete }) {
+            if (todos.length === 0) {
+                return <div className="no-todos">할일이 없습니다. 새로운 할일을 추가해보세요!</div>;
+            }
+
+            return (
+                <ul className="todo-list">
+                    {todos.map(todo => (
+                        <TodoItem
+                            key={todo.id}
+                            todo={todo}
+                            onToggle={onToggle}
+                            onDelete={onDelete}
+                        />
+                    ))}
+                </ul>
+            );
+        }
+
+        // App 컴포넌트 (메인)
+        function App() {
+            const [todos, setTodos] = useState([
+                { id: 1, text: 'React 기초 학습하기', completed: false },
+                { id: 2, text: 'Todo 앱 만들기', completed: false }
+            ]);
+
+            // 할일 추가
+            const addTodo = (text) => {
+                const newTodo = {
+                    id: Date.now(),
+                    text: text,
+                    completed: false
+                };
+                setTodos([...todos, newTodo]);
+            };
+
+            // 할일 완료/미완료 토글
+            const toggleTodo = (id) => {
+                setTodos(todos.map(todo =>
+                    todo.id === id ? { ...todo, completed: !todo.completed } : todo
+                ));
+            };
+
+            // 할일 삭제
+            const deleteTodo = (id) => {
+                setTodos(todos.filter(todo => todo.id !== id));
+            };
+
+            return (
+                <div className="container">
+                    <h1>📝 React Todo App</h1>
+                    <AddTodo onAdd={addTodo} />
+                    <TodoList 
+                        todos={todos}
+                        onToggle={toggleTodo}
+                        onDelete={deleteTodo}
+                    />
+                    <div style={{marginTop: '30px', textAlign: 'center', color: '#666', fontSize: '14px'}}>
+                        <p>✅ 총 {todos.length}개의 할일 중 {todos.filter(todo => todo.completed).length}개 완료</p>
+                    </div>
+                </div>
+            );
+        }
+
+        // React 앱 렌더링
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
